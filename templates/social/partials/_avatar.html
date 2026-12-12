@@ -1,0 +1,20 @@
+{# Shared avatar renderer with crisp monogram fallback when no image is uploaded. #}
+{% if avatar_user.profile.avatar %}
+  <img
+    src="{{ avatar_user.profile.avatar.url }}"
+    alt="{% if avatar_decorative %}{% else %}{{ avatar_user.username }}'s avatar{% endif %}"
+    class="pulse-avatar pulse-avatar--{{ avatar_size|default:'44' }}"
+    width="{{ avatar_size|default:'44' }}"
+    height="{{ avatar_size|default:'44' }}"
+    {% if avatar_size == 28 %}style="width:28px;height:28px;font-size:0.75rem;"{% endif %}
+    {% if avatar_decorative %}aria-hidden="true"{% endif %}
+  >
+{% else %}
+  <span
+    class="pulse-avatar pulse-avatar--{{ avatar_size|default:'44' }}"
+    {% if avatar_size == 28 %}style="width:28px;height:28px;font-size:0.75rem;"{% endif %}
+    aria-hidden="true"
+  >
+    {{ avatar_user.username|slice:":1"|upper }}
+  </span>
+{% endif %}

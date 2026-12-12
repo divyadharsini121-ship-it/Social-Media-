@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block title %}Post by @{{ post.author.username }} — Pulse{% endblock %}
+
+{% block content %}
+<div class="pulse-container pulse-container--narrow">
+  {# Back Navigation Pill #}
+  <div style="margin-bottom:18px;">
+    <a href="{% url 'home' %}" class="btn-pill btn-pill--sm btn-outline" style="background:var(--color-glass-bg);">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Back to Feed</span>
+    </a>
+  </div>
+
+  {# Full Post Card #}
+  <article class="pulse-card" style="margin-bottom:24px;">
+    <header class="post-card-header" style="flex-wrap:wrap;">
+      <div class="post-card-author">
+        <a href="{% url 'profile' post.author.username %}" class="pulse-avatar-link" aria-label="View @{{ post.author.username }}'s profile">
+          {% include 'social/partials/_avatar.html' with avatar_user=post.author avatar_size=48 avatar_decorative=True %}
+        </a>
+        <div class="post-card-meta">
+          <a href="{% url 'profile' post.author.username %}" class="post-card-username" style="font-size:1.125rem;font-weight:700;">
+            {{ post.author.username }}
+          </a>
+          <div class="post-card-submeta">
+            <span>@{{ post.author.username }}</span>
+            <span aria-hidden="true">·</span>
+            <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"M j, Y, g:i a" }}</time>
+            {% if is_edited %}
+              <span class="pulse-badge pulse-badge--neutral">Edited</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if is_owner %}
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a href="{% url 'post_edit' post.pk %}" class="btn-pill btn-pill--sm btn-outline">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            <span>Edit</span>
+          </a>
+          <a href="{% url 'post_delete' post.pk %}" class="btn-pill btn-pill--sm btn-danger-outline">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="3 6 5 6 21 6"></polyline>
+              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+            </svg>
+            <span>Delete</span>
+          </a>
+        </div>
+      {% endif %}
+    </header>
+
+    <div>
+      <p class="post-card-body post-card-body--detail">{{ post.content }}</p>
+      {% if post.image %}
+        <div class="post-card-media post-card-media--detail">
+          <img src="{{ post.image.url }}" alt="Image shared by @{{ post.author.username }}">
+        </div>
+      {% endif %}
+    </div>
+
+    <footer class="post-card-footer">
+      <div class="post-card-actions">
+        <button
+          type="button"
+          class="like-btn{% if post.is_liked %} is-liked{% endif %}"
+          data-like-btn
+          data-like-url="{% url 'toggle_like' post.pk %}"
+          data-login-url="{% url 'login' %}"
+          aria-pressed="{% if post.is_liked %}true{% else %}false{% endif %}"
+          aria-label="{% if post.is_liked %}Unlike post{% else %}Like post{% endif %}"
+        >
+          <svg class="pulse-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+          </svg>
+          <svg class="icon-heart" viewBox="0 0 24 24" width="20" height="20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span class="tabular-nums" data-like-count>{{ post.like_count }}</span>
+        </button>
+
+        <span class="pulse-badge pulse-badge--neutral tabular-nums">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span data-comments-count>{{ post.comment_count }}</span>
+          <span data-comments-word>comment{{ post.comment_count|pluralize }}</span>
+        </span>
+      </div>
+    </footer>
+  </article>
+
+  {# Comments Thread & Composer Card #}
+  <section id="comments" class="pulse-card" aria-labelledby="comments-heading">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;">
+      <h2 id="comments-heading" style="font-size:1.375rem;">Comments</h2>
+      <span class="pulse-badge pulse-badge--lime tabular-nums" data-comments-count>{{ post.comment_count }}</span>
+    </div>
+
+    {# Comment Composer #}
+    {% if user.is_authenticated %}
+      <form
+        method="post"
+        action="{% url 'comment_create' post.pk %}"
+        class="pulse-form-stack"
+        style="margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--color-border-subtle);"
+        data-comment-form
+        data-delete-url-template="{% url 'comment_delete' 0 %}"
+      >
+        {% csrf_token %}
+
+        <div class="pulse-field{% if comment_form.body.errors %} has-error{% endif %}">
+          <label for="id_body" class="pulse-label">Add a comment</label>
+          <textarea
+            id="id_body"
+            name="body"
+            rows="3"
+            maxlength="500"
+            class="pulse-textarea"
+            placeholder="Add to the conversation..."
+            required
+            aria-describedby="comment-counter{% if comment_form.body.errors %} comment-server-error{% endif %}"
+          >{{ comment_form.body.value|default_if_none:'' }}</textarea>
+          <div class="pulse-field-footer">
+            {% if comment_form.body.errors %}
+              <p id="comment-server-error" class="field-error" role="alert">{{ comment_form.body.errors|join:" " }}</p>
+            {% endif %}
+            <span id="comment-counter" class="pulse-char-count" data-char-counter="id_body">0 / 500</span>
+          </div>
+        </div>
+
+        <p class="field-error" role="alert" data-comment-error hidden></p>
+
+        <div style="display:flex;justify-content:flex-end;">
+          <button type="submit" class="btn-pill btn-lime">
+            <svg class="pulse-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+            </svg>
+            <span>Post Comment</span>
+          </button>
+        </div>
+      </form>
+    {% else %}
+      <div class="pulse-alert pulse-alert--info" style="margin-bottom:20px;">
+        <div class="pulse-alert-content">
+          <span>Join the conversation on Pulse.</span>
+        </div>
+        <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn-pill btn-pill--sm btn-lime">Log in to comment</a>
+      </div>
+    {% endif %}
+
+    {# Comments List #}
+    <div data-comments-list>
+      {% for comment in comments %}
+        <article class="comment-item" data-comment-item="{{ comment.pk }}">
+          <div class="comment-item-header">
+            <div class="comment-item-author">
+              <a href="{% url 'profile' comment.author.username %}" class="pulse-avatar-link" aria-label="View @{{ comment.author.username }}'s profile">
+                {% include 'social/partials/_avatar.html' with avatar_user=comment.author avatar_size=36 avatar_decorative=True %}
+              </a>
+              <div>
+                <a href="{% url 'profile' comment.author.username %}" class="post-card-username" style="font-size:0.95rem;">
+                  {{ comment.author.username }}
+                </a>
+                <div class="post-card-submeta">
+                  <span>@{{ comment.author.username }}</span>
+                  <span aria-hidden="true">·</span>
+                  <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|timesince }} ago</time>
+                </div>
+              </div>
+            </div>
+
+            {% if user.is_authenticated and comment.author_id == user.id %}
+              <form method="post" action="{% url 'comment_delete' comment.pk %}" data-comment-delete-form>
+                {% csrf_token %}
+                <button type="submit" class="btn-pill btn-pill--sm btn-danger-outline" aria-label="Delete comment">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                  <span>Delete</span>
+                </button>
+              </form>
+            {% endif %}
+          </div>
+
+          <p class="comment-item-body">{{ comment.body }}</p>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="pulse-empty-state" data-comments-empty {% if comments %}hidden{% endif %} style="padding:28px 12px;">
+      <div class="pulse-empty-icon" aria-hidden="true" style="width:52px;height:52px;">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+      </div>
+      <p style="color:var(--color-ink-muted);">No comments yet. Start the conversation above.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

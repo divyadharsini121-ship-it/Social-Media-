@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile — Pulse{% endblock %}
+
+{% block content %}
+<div class="pulse-container" style="max-width:680px;">
+  <div style="margin-bottom:18px;">
+    <a href="{% url 'profile' user.username %}" class="btn-pill btn-pill--sm btn-outline" style="background:var(--color-glass-bg);">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Back to Profile</span>
+    </a>
+  </div>
+
+  <div class="pulse-glass-frame">
+    <section class="pulse-card pulse-card--spacious" aria-labelledby="edit-profile-heading">
+      <h1 id="edit-profile-heading" style="font-size:1.625rem;margin-bottom:6px;">Edit Profile</h1>
+      <p style="color:var(--color-ink-muted);margin-bottom:24px;">
+        Update your public bio and profile avatar for @{{ user.username }}.
+      </p>
+
+      <form method="post" action="{% url 'profile_edit' %}" enctype="multipart/form-data" class="pulse-form-stack" data-loading-form>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="pulse-alert pulse-alert--error" role="alert">
+            <div class="pulse-alert-content">
+              <span>{{ form.non_field_errors|join:" " }}</span>
+            </div>
+          </div>
+        {% endif %}
+
+        {# Avatar Upload & Live Safe Preview #}
+        <div class="pulse-field{% if form.avatar.errors %} has-error{% endif %}" data-image-upload>
+          <span class="pulse-label">Profile avatar</span>
+
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px;margin-top:4px;">
+            <div class="pulse-preview-box" data-image-preview-box {% if profile.avatar %}data-existing-src="{{ profile.avatar.url }}"{% else %}hidden{% endif %} style="margin-top:0;">
+              <img
+                src="{% if profile.avatar %}{{ profile.avatar.url }}{% endif %}"
+                alt="Selected avatar preview"
+                class="pulse-preview-avatar"
+                data-image-preview-img
+              >
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="pulse-upload-row">
+                <input
+                  type="file"
+                  id="id_avatar"
+                  name="avatar"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  class="file-input-hidden"
+                  data-image-input
+                >
+                <label for="id_avatar" class="btn-pill btn-pill--sm btn-outline file-trigger">
+                  <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                  <span>Choose new avatar</span>
+                </label>
+                <button type="button" class="btn-pill btn-pill--sm btn-danger-outline" data-image-clear-btn aria-label="Clear newly selected avatar">
+                  Reset selection
+                </button>
+              </div>
+              <p class="pulse-field-help">PNG, JPG, WebP, or GIF up to 5MB.</p>
+
+              {% if profile.avatar %}
+                <label for="avatar-clear_id" class="pulse-checkbox-row">
+                  <input type="checkbox" id="avatar-clear_id" name="avatar-clear" data-image-clear-checkbox>
+                  <span>Remove current avatar on save</span>
+                </label>
+              {% endif %}
+            </div>
+          </div>
+
+          <p class="field-error" role="alert" data-image-error hidden></p>
+          {% if form.avatar.errors %}
+            <p class="field-error" role="alert">{{ form.avatar.errors|join:" " }}</p>
+          {% endif %}
+        </div>
+
+        {# Bio Field #}
+        <div class="pulse-field{% if form.bio.errors %} has-error{% endif %}">
+          <label for="id_bio" class="pulse-label">Bio</label>
+          <textarea
+            id="id_bio"
+            name="bio"
+            rows="4"
+            maxlength="300"
+            class="pulse-textarea"
+            placeholder="Tell the Pulse community a little about yourself..."
+            aria-describedby="bio-counter{% if form.bio.errors %} bio-error{% endif %}"
+          >{{ form.bio.value|default_if_none:'' }}</textarea>
+          <div class="pulse-field-footer">
+            {% if form.bio.errors %}
+              <p id="bio-error" class="field-error" role="alert">{{ form.bio.errors|join:" " }}</p>
+            {% endif %}
+            <span id="bio-counter" class="pulse-char-count" data-char-counter="id_bio">0 / 300</span>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:10px;padding-top:6px;">
+          <a href="{% url 'profile' user.username %}" class="btn-pill btn-outline">Cancel</a>
+          <button type="submit" class="btn-pill btn-lime" data-submit-btn data-loading-text="Saving...">
+            <svg class="pulse-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+            </svg>
+            <span data-submit-label>Save Profile</span>
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}

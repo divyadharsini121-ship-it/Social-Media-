@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Creators — Pulse{% endblock %}
+
+{% block content %}
+<div class="pulse-container pulse-container--search">
+  <section class="pulse-hero" aria-label="Search header">
+    <h1 class="pulse-page-title">Find Creators</h1>
+  </section>
+
+  {# Glass-Framed Search Bar Card #}
+  <section class="pulse-glass-frame" style="margin-bottom:24px;" aria-label="Search creators">
+    <div class="pulse-card">
+      <form method="get" action="{% url 'search' %}" class="pulse-form-stack" data-loading-form>
+        <div class="pulse-field">
+          <label for="id_q" class="pulse-label">Search by username or bio</label>
+          <div class="search-bar-row">
+            <div class="search-input-wrap">
+              <svg class="search-input-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                id="id_q"
+                name="q"
+                type="search"
+                value="{{ query }}"
+                class="pulse-input"
+                placeholder="Type a username or keyword..."
+                autocomplete="off"
+              >
+              <button type="button" class="search-clear-btn" data-search-clear aria-label="Clear search">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+            <button type="submit" class="btn-pill btn-lime" data-submit-btn data-loading-text="Searching...">
+              <svg class="pulse-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+              </svg>
+              <span data-submit-label>Search</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  {% if query %}
+    {# Result Summary Bar #}
+    <div class="pulse-glass-bar" style="margin-bottom:20px;">
+      <div class="pulse-glass-bar-copy tabular-nums">
+        <span class="pulse-status-dot" aria-hidden="true"></span>
+        <span>Showing {{ results_count }} creator{{ results_count|pluralize }} for '{{ query }}'</span>
+      </div>
+      <div class="pulse-glass-bar-actions">
+        <a href="{% url 'search' %}" class="btn-pill btn-pill--sm btn-outline">Reset</a>
+      </div>
+    </div>
+
+    {% if results %}
+      <div class="pulse-search-grid">
+        {% for creator in results %}
+          {% include 'social/partials/_creator_card.html' with creator=creator %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="pulse-card pulse-empty-state">
+        <div class="pulse-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </div>
+        <h2 style="font-size:1.375rem;">No creators matched '{{ query }}'</h2>
+        <p style="color:var(--color-ink-muted);max-width:44ch;">
+          Try a shorter username or browse active creators on Explore.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:4px;">
+          <a href="{% url 'search' %}" class="btn-pill btn-lime">Clear Search</a>
+          <a href="{% url 'explore' %}" class="btn-pill btn-outline">Go to Explore</a>
+        </div>
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="pulse-card pulse-empty-state" style="margin-bottom:24px;">
+      <div class="pulse-empty-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+          <circle cx="9" cy="7" r="4"></circle>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+        </svg>
+      </div>
+      <h2 style="font-size:1.375rem;">Search the Pulse community</h2>
+      <p style="color:var(--color-ink-muted);max-width:46ch;">
+        Look up creators by username or keywords in their profile bio.
+      </p>
+      <a href="{% url 'explore' %}" class="btn-pill btn-outline">Explore All Creators</a>
+    </div>
+
+    {% if suggested_creators %}
+      <section aria-labelledby="suggested-search-heading">
+        <h2 id="suggested-search-heading" class="pulse-section-heading-white" style="margin-bottom:16px;">Popular Creators</h2>
+        <div class="pulse-search-grid">
+          {% for creator in suggested_creators %}
+            {% include 'social/partials/_creator_card.html' with creator=creator %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

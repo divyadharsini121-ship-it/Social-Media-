@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore — Pulse{% endblock %}
+
+{% block content %}
+<div class="pulse-container">
+  {# Editorial Page Header #}
+  <section class="pulse-hero" aria-label="Explore overview">
+    <h1 class="pulse-page-title">Explore</h1>
+    <div class="pulse-glass-bar">
+      <div class="pulse-glass-bar-copy tabular-nums">
+        <span class="pulse-status-dot" aria-hidden="true"></span>
+        <span>{{ total_posts }} Post{{ total_posts|pluralize }} · {{ total_creators }} Creator{{ total_creators|pluralize }}</span>
+      </div>
+      <div class="pulse-glass-bar-actions">
+        <a href="{% url 'search' %}" class="btn-pill btn-pill--sm btn-lime">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Find People</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {# Active Creators Strip #}
+  <section style="margin-bottom:36px;" aria-labelledby="active-creators-heading">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+      <h2 id="active-creators-heading" class="pulse-section-heading-white">Active Creators</h2>
+      <a href="{% url 'search' %}" class="btn-pill btn-pill--sm btn-outline">Browse all</a>
+    </div>
+
+    {% if creators %}
+      <div class="pulse-creators-strip">
+        {% for creator in creators %}
+          {% include 'social/partials/_creator_card.html' with creator=creator show_guest_follow=True %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="pulse-card pulse-empty-state">
+        <div class="pulse-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </div>
+        <p style="color:var(--color-ink-muted);">Creators will appear here as soon as people join Pulse.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  {# All Posts Discovery Grid #}
+  <section aria-labelledby="discovery-posts-heading">
+    <h2 id="discovery-posts-heading" class="pulse-section-heading-white" style="margin-bottom:16px;">Community Posts</h2>
+
+    {% if posts %}
+      <div class="pulse-explore-posts">
+        {% for post in posts %}
+          {% include 'social/partials/_post_card.html' with post=post media_variant='explore' link_label='Open' %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="pulse-card pulse-empty-state">
+        <div class="pulse-empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+        </div>
+        <h3 style="font-size:1.375rem;">No pulses discovered yet</h3>
+        <p style="color:var(--color-ink-muted);max-width:44ch;">
+          Be the first to share an update or image with the Pulse community.
+        </p>
+        <a href="{% url 'home' %}" class="btn-pill btn-lime">Create the First Post</a>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

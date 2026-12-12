@@ -1,0 +1,38 @@
+{# Shared Creator Card partial reused on Explore and Search pages. #}
+<article class="pulse-card pulse-card--compact pulse-card--interactive">
+  <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+    <a href="{% url 'profile' creator.username %}" class="pulse-avatar-link" aria-label="View @{{ creator.username }}'s profile">
+      {% include 'social/partials/_avatar.html' with avatar_user=creator avatar_size=52 avatar_decorative=True %}
+    </a>
+    <div style="min-width:0;flex:1;">
+      <a href="{% url 'profile' creator.username %}" class="creator-row-name">{{ creator.username }}</a>
+      <div class="creator-row-sub">@{{ creator.username }}</div>
+    </div>
+    {% if user.is_authenticated and creator == user %}
+      <span class="pulse-badge pulse-badge--neutral">You</span>
+    {% endif %}
+  </div>
+
+  <p class="creator-card-bio">
+    {% if creator.profile.bio %}
+      {{ creator.profile.bio }}
+    {% else %}
+      Pulse creator sharing thoughts and visual drops.
+    {% endif %}
+  </p>
+
+  <div class="creator-card-stats tabular-nums">
+    <span data-followers-count="{{ creator.username }}">{{ creator.followers_count|default:0 }}</span> followers
+    <span aria-hidden="true">·</span>
+    <span>{{ creator.posts_count|default:0 }}</span> posts
+  </div>
+
+  <div class="creator-card-actions">
+    <a href="{% url 'profile' creator.username %}" class="btn-pill btn-pill--sm btn-outline">View Profile</a>
+    {% if user.is_authenticated and creator != user %}
+      {% include 'social/partials/_follow_button.html' with target_user=creator is_following=creator.is_following %}
+    {% elif not user.is_authenticated and show_guest_follow %}
+      {% include 'social/partials/_follow_button.html' with target_user=creator is_following=False %}
+    {% endif %}
+  </div>
+</article>

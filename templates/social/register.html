@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account — Pulse{% endblock %}
+
+{% block content %}
+<div class="pulse-container pulse-container--auth">
+  <div style="text-align:center;margin-bottom:20px;">
+    <h1 class="pulse-page-title" style="font-size:clamp(2.5rem, 6vw, 3.5rem);margin-bottom:10px;">PULSE</h1>
+    <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 16px;border-radius:9999px;background:var(--color-glass-bg);color:var(--color-ink);font-size:0.9375rem;font-weight:600;">
+      <span class="pulse-status-dot" aria-hidden="true"></span>
+      <span>Join the community in seconds</span>
+    </div>
+  </div>
+
+  <div class="pulse-glass-frame">
+    <div class="pulse-card pulse-card--spacious">
+      <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+        <a href="{% url 'login' %}" class="auth-tab">Log in</a>
+        <a href="{% url 'register' %}" class="auth-tab is-active" aria-current="page">Sign up</a>
+      </div>
+
+      <h2 style="font-size:1.375rem;margin-bottom:18px;">Create your Pulse account</h2>
+
+      <form method="post" action="{% url 'register' %}" class="pulse-form-stack" data-loading-form>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="pulse-alert pulse-alert--error" role="alert">
+            <div class="pulse-alert-content">
+              <span>{{ form.non_field_errors|join:" " }}</span>
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="pulse-field{% if form.username.errors %} has-error{% endif %}">
+          <label for="id_username" class="pulse-label">Username</label>
+          <input
+            type="text"
+            id="id_username"
+            name="username"
+            value="{{ form.username.value|default_if_none:'' }}"
+            class="pulse-input"
+            autocomplete="username"
+            placeholder="Choose a username"
+            required
+            aria-describedby="reg-username-help{% if form.username.errors %} reg-username-error{% endif %}"
+          >
+          <p id="reg-username-help" class="pulse-field-help">Letters, digits, and @/./+/-/_ characters only.</p>
+          {% if form.username.errors %}
+            <p id="reg-username-error" class="field-error" role="alert">{{ form.username.errors|join:" " }}</p>
+          {% endif %}
+        </div>
+
+        <div class="pulse-field{% if form.email.errors %} has-error{% endif %}">
+          <label for="id_email" class="pulse-label">Email <span style="color:var(--color-ink-muted);font-weight:400;">(optional)</span></label>
+          <input
+            type="email"
+            id="id_email"
+            name="email"
+            value="{{ form.email.value|default_if_none:'' }}"
+            class="pulse-input"
+            autocomplete="email"
+            placeholder="you@example.com"
+            aria-describedby="reg-email-help{% if form.email.errors %} reg-email-error{% endif %}"
+          >
+          <p id="reg-email-help" class="pulse-field-help">Optional. Used only for account recovery.</p>
+          {% if form.email.errors %}
+            <p id="reg-email-error" class="field-error" role="alert">{{ form.email.errors|join:" " }}</p>
+          {% endif %}
+        </div>
+
+        <div class="pulse-field{% if form.password1.errors %} has-error{% endif %}">
+          <label for="id_password1" class="pulse-label">Password</label>
+          <div class="pulse-password-wrap">
+            <input
+              type="password"
+              id="id_password1"
+              name="password1"
+              class="pulse-input"
+              autocomplete="new-password"
+              placeholder="Create a strong password"
+              required
+              aria-describedby="reg-pw1-help{% if form.password1.errors %} reg-pw1-error{% endif %}"
+            >
+            <button type="button" class="pulse-password-toggle" data-password-toggle="id_password1" aria-label="Show password" aria-pressed="false">
+              <svg data-eye-open viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg data-eye-closed viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+          <p id="reg-pw1-help" class="pulse-field-help">Use at least 8 characters and avoid common passwords.</p>
+          {% if form.password1.errors %}
+            <p id="reg-pw1-error" class="field-error" role="alert">{{ form.password1.errors|join:" " }}</p>
+          {% endif %}
+        </div>
+
+        <div class="pulse-field{% if form.password2.errors %} has-error{% endif %}">
+          <label for="id_password2" class="pulse-label">Confirm password</label>
+          <div class="pulse-password-wrap">
+            <input
+              type="password"
+              id="id_password2"
+              name="password2"
+              class="pulse-input"
+              autocomplete="new-password"
+              placeholder="Repeat your password"
+              required
+              {% if form.password2.errors %}aria-describedby="reg-pw2-error"{% endif %}
+            >
+            <button type="button" class="pulse-password-toggle" data-password-toggle="id_password2" aria-label="Show confirm password" aria-pressed="false">
+              <svg data-eye-open viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg data-eye-closed viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+          {% if form.password2.errors %}
+            <p id="reg-pw2-error" class="field-error" role="alert">{{ form.password2.errors|join:" " }}</p>
+          {% endif %}
+        </div>
+
+        <button type="submit" class="btn-pill btn-pill--full btn-lime" data-submit-btn data-loading-text="Creating account...">
+          <svg class="pulse-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56"></path>
+          </svg>
+          <span data-submit-label>Create Account</span>
+        </button>
+      </form>
+
+      <p style="margin-top:20px;text-align:center;color:var(--color-ink-muted);font-size:0.9375rem;">
+        Already have an account? <a href="{% url 'login' %}" class="pulse-inline-link">Log in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
